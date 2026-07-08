@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            /* Background Sunset: Bawah ungu, tengah pink, atas oranye */
+            background: linear-gradient(to top, #7e22ce, #ec4899, #f97316);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        /* Animasi Gelembung */
+        .bubbles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bubble {
+            position: absolute;
+            bottom: -100px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            animation: float 10s infinite ease-in;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-120vh) scale(1.5); opacity: 0; }
+        }
+
+        /* Container Halaman (Abu transparan + outline putih) */
+        .page {
+            position: relative;
+            z-index: 10;
+            background: rgba(100, 100, 100, 0.4);
+            backdrop-filter: blur(8px);
+            border: 2px solid white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            height: 80vh;
+            padding: 30px;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow-y: auto;
+        }
+
+        .page.active {
+            display: flex;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- HALAMAN 1: GAME --- */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .card-game {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid white;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .card-game.flipped {
+            background: rgba(255, 255, 255, 0.8);
+            cursor: default;
+        }
+
+        /* --- HALAMAN 2: KUE ULTAH --- */
+        #cake-container {
+            font-size: 100px;
+            margin-bottom: 20px;
+            transition: 0.5s;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid white;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            background: white;
+            color: #ec4899;
+        }
+
+        /* --- HALAMAN 3: UCAPAN --- */
+        .decorations {
+            font-size: 40px;
+            margin-bottom: 20px;
+        }
+        
+        .typewriter-text {
+            min-height: 100px; /* Menjaga ukuran box saat ngetik */
+            margin-bottom: 20px;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        /* --- HALAMAN 4: FOTO & DESKRIPSI --- */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 100%;
+        }
+
+        .polaroid {
+            background: white;
+            padding: 10px 10px 0 10px;
+            border-radius: 5px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transform: rotate(-3deg);
+            transition: 0.3s;
+        }
+
+        .polaroid:nth-child(even) {
+            transform: rotate(3deg);
+        }
+
+        .polaroid img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            background: #ccc; /* Placeholder jika foto kosong */
+        }
+
+        .desc-text {
+            color: #333;
+            font-size: 12px;
+            padding: 10px 0;
+            min-height: 40px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Animasi Gelembung -->
+    <div class="bubbles" id="bubbles-container"></div>
+
+    <!-- HALAMAN 1: GAME MEMORI -->
+    <div id="page1" class="page active">
+        <h2>Selesaikan Game Ini Dulu! 🎮</h2>
+        <p style="font-size: 14px; margin-top:5px;">Cari emoji yang sama untuk lanjut</p>
+        <div class="game-grid" id="game-grid"></div>
+    </div>
+
+    <!-- HALAMAN 2: KUE ULTAH -->
+    <div id="page2" class="page">
+        <h2>Make a Wish! ✨</h2>
+        <div id="cake-container">🎂</div>
+        <button class="btn" onclick="blowCandles()">Tiup Lilin 💨</button>
+    </div>
+
+    <!-- HALAMAN 3: UCAPAN -->
+    <div id="page3" class="page">
+        <div class="decorations">✨🎈🎉🎈✨</div>
+        <h2 style="margin-bottom: 15px;">Happy Birthday!</h2>
+        <!-- EDIT UCAPAN KAMU DI DATA-TEXT INI -->
+        <div id="ucapan-container" class="typewriter-text" data-text="Selamat ulang tahun!! sehat selalu, rezekinya berlimpah, dilancarkan segala urusanya, sukses dunia akhirat dan bisa lulus N2 dan lanjut N1!! kutunggu balik ke Indonesia yaaa!!🇮🇩"></div>
+        <button class="btn" onclick="nextPage(4)">Selanjutnya ➔</button>
+    </div>
+
+    <!-- HALAMAN 4: FOTO & DESKRIPSI -->
+    <div id="page4" class="page">
+        <h3 style="margin-bottom: 20px;">Memories 📸</h3>
+        <div class="photo-grid">
+            
+            <!-- Foto 1 -->
+            <div class="polaroid">
+                <!-- Ganti src dengan link/nama file foto kamu -->
+                <img src="https://lh3.googleusercontent.com/pw/AP1GczMAqs9QkffZ_tKfp7MBV6sEhVIlLYFNfDK_J1KxZagEYFK6yAX-UloQrnA9l_M9XXGLLKcnZps70AZIDAbVhdCHXgeVijRjl7aZcEWq5W2o3-LIjsws8gdBDvxExYmBlXdAHRk3YyYbGAaPtCZcJAEv=w600-h800-s-no-gm?authuser=0" alt="Foto 1" onerror="this.src='https://via.placeholder.com/150/cccccc/ffffff?text=Foto+1'">
+                <!-- Edit deskripsi di data-text -->
+                <div class="desc-text" id="desc1" data-text="Ini momen pas kita..."></div>
+            </div>
+
+            <!-- Foto 2 -->
+            <div class="polaroid">
+                <img src="https://lh3.googleusercontent.com/pw/AP1GczPTUYsR725lsjpVa3FmtCYw5M9xTY0hYJSazC8LOo6cRdwZyCumzDQQltJjXR4TY4lXn4FJhI80gmyVEfqyw4HapQhaZpqbbZLbfR1l6JfFeHOJWwsUv6lPFMU3nzv7M2fz8rMWrFAPaH-5xqOUf3wK=w600-h800-s-no-gm?authuser=0" alt="Foto 2" onerror="this.src='https://via.placeholder.com/150/cccccc/ffffff?text=Foto+2'">
+                <div class="desc-text" id="desc2" data-text="Lucu banget yang ini!"></div>
+            </div>
+
+            <!-- Foto 3 -->
+            <div class="polaroid">
+                <img src="https://lh3.googleusercontent.com/pw/AP1GczNSwsS-G1xIS44m-etcVLctGYxK8fzCywCaB5IrTq4hui9RtRkPi3Zed-2TM16g3qz1L15G0sodFS-vXQllRjYvz7KbKT3rrbtJkd_1zBKVUyP7WPghIH3B57aX3Y79I_m5wGOvufXcgH9gG63lLQpx=w800-h600-s-no-gm?authuser=0" alt="Foto 3" onerror="this.src='https://via.placeholder.com/150/cccccc/ffffff?text=Foto+3'">
+                <div class="desc-text" id="desc3" data-text="Ingat hari ini?"></div>
+            </div>
+
+            <!-- Foto 4 -->
+            <div class="polaroid">
+                <img src="https://lh3.googleusercontent.com/pw/AP1GczMcPTpXVkb-9aO-tPgmfE1DmQgprIkEVh_zJmpWsImeBFhW30-xYdz5I3jMMDQrSLVp9ZnG4M91P0pyTK5lRSr1J463oskvL7WK-xnGReaIwm1GiJMn50mklbz_QtI-zxLRuoFqAUGLSLeAtJR8jqV9=w659-h878-s-no-gm?authuser=0" alt="Foto 4" onerror="this.src='https://via.placeholder.com/150/cccccc/ffffff?text=Foto+4'">
+                <div class="desc-text" id="desc4" data-text="Best day ever! ✨"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- BUAT GELEMBUNG ---
+        const bubblesContainer = document.getElementById('bubbles-container');
+        for (let i = 0; i < 20; i++) {
+            let bubble = document.createElement('div');
+            bubble.classList.add('bubble');
+            let size = Math.random() * 40 + 10; // 10px to 50px
+            bubble.style.width = `${size}px`;
+            bubble.style.height = `${size}px`;
+            bubble.style.left = `${Math.random() * 100}vw`;
+            bubble.style.animationDuration = `${Math.random() * 5 + 5}s`;
+            bubble.style.animationDelay = `${Math.random() * 5}s`;
+            bubblesContainer.appendChild(bubble);
+        }
+
+        // --- NAVIGASI HALAMAN ---
+        function nextPage(pageNum) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById('page' + pageNum).classList.add('active');
+            
+            // Trigger ngetik saat halaman 3 atau 4 dibuka
+            if(pageNum === 3) startTyping('ucapan-container');
+            if(pageNum === 4) {
+                startTyping('desc1');
+                setTimeout(() => startTyping('desc2'), 1000);
+                setTimeout(() => startTyping('desc3'), 2000);
+                setTimeout(() => startTyping('desc4'), 3000);
+            }
+        }
+
+        // --- GAME MEMORI ---
+        const emojis = ['🎀','🎁','🧸','🌸','🍓','✨'];
+        let gameEmojis = [...emojis, ...emojis].sort(() => 0.5 - Math.random());
+        const grid = document.getElementById('game-grid');
+        let firstCard = null, secondCard = null;
+        let lockBoard = false, matches = 0;
+
+        gameEmojis.forEach(emoji => {
+            let card = document.createElement('div');
+            card.classList.add('card-game');
+            card.dataset.emoji = emoji;
+            card.addEventListener('click', flipCard);
+            grid.appendChild(card);
+        });
+
+        function flipCard() {
+            if (lockBoard || this === firstCard || this.classList.contains('flipped')) return;
+            this.innerHTML = this.dataset.emoji;
+            this.classList.add('flipped');
+
+            if (!firstCard) {
+                firstCard = this;
+                return;
+            }
+            
+            secondCard = this;
+            checkMatch();
+        }
+
+        function checkMatch() {
+            if (firstCard.dataset.emoji === secondCard.dataset.emoji) {
+                matches++;
+                resetBoard();
+                if (matches === 6) {
+                    setTimeout(() => nextPage(2), 800);
+                }
+            } else {
+                lockBoard = true;
+                setTimeout(() => {
+                    firstCard.innerHTML = '';
+                    secondCard.innerHTML = '';
+                    firstCard.classList.remove('flipped');
+                    secondCard.classList.remove('flipped');
+                    resetBoard();
+                }, 1000);
+            }
+        }
+
+        function resetBoard() {
+            [firstCard, secondCard, lockBoard] = [null, null, false];
+        }
+
+        // --- KUE ULTAH ---
+        function blowCandles() {
+            const cake = document.getElementById('cake-container');
+            cake.innerHTML = '💨🍰'; // Ganti jadi asap dan kue dipotong
+            cake.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                nextPage(3);
+            }, 1500);
+        }
+
+        // --- EFEK KETIK OTOMATIS ---
+        function startTyping(elementId) {
+            const el = document.getElementById(elementId);
+            const text = el.getAttribute('data-text');
+            el.innerHTML = ''; 
+            let i = 0;
+            function type() {
+                if (i < text.length) {
+                    el.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, 50); // Kecepatan ngetik
+                }
+            }
+            type();
+        }
+    </script>
+</body>
+</html>
